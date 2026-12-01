@@ -214,6 +214,14 @@ select.day{background:var(--panel);border:1px solid var(--line);border-radius:8p
 .atbl td:nth-child(2){min-width:0;white-space:nowrap}
 .agrid td,.agrid th{font-size:12px;line-height:1.35;text-align:center}
 .agrid td.disi{color:var(--c4);font-weight:600}
+.nbig{font-size:26px!important}
+.nnot{font-size:18px;padding:2px 10px}
+.ninfo{display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+.ninfo p{margin:0}
+.namir{padding:8px 12px;border-radius:8px;background:var(--accent-soft)}
+.kt tr.aprow td{background:var(--bg)}
+.kt tr.nsep td{background:var(--sunk);font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.nsay{margin:0;font-size:13.5px}
 .login{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .lbox{width:100%;max-width:340px;display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 20px}
 .lbox img{border-radius:14px;align-self:center}
@@ -254,6 +262,7 @@ select.day{background:var(--panel);border:1px solid var(--line);border-radius:8p
       <button id="tabD" role="tab" aria-selected="false" type="button">Değişim</button>
       <button id="tabE" role="tab" aria-selected="true" type="button">Ekipler</button>
       <button id="tabR" role="tab" aria-selected="false" type="button">Araç</button>
+      <button id="tabN" role="tab" aria-selected="false" type="button">Nihai</button>
     </div>
   </header>
   <div id="status" class="status" hidden></div>
@@ -276,6 +285,7 @@ select.day{background:var(--panel);border:1px solid var(--line);border-radius:8p
   <section id="viewD" hidden></section>
   <section id="viewE"></section>
   <section id="viewR" hidden></section>
+  <section id="viewN" hidden></section>
 </div>
 
 <div class="full" id="full" hidden></div>
@@ -486,6 +496,59 @@ function renderArac(){
     <p class="status">Bir satıra dokun, o aracın haftalık ayrıntısı açılsın. <span class="k-gec">Kırmızı</span>: 08:45'ten sonra kontak açma (geç çıkış). <span class="k-erken">Turuncu</span>: 17:30'dan önce kontak kapama (erken dönüş). <span class="k-disi">Mor</span>: 06:00 öncesi ya da 20:00 sonrası (mesai dışı); ortalamalara katılmaz.</p></div>`;
 }
 
+// ---------- nihai (ay sonu) karne ----------
+const AYAD=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const ayEt=a=>AYAD[+a.slice(5,7)-1]+' '+a.slice(0,4);
+const notCls=n=>n==='A'?'s5':n==='B'?'s3':'s1';
+const nihaiAylar=()=>Object.keys(S.nihai||{}).sort();
+function renderNihai(){
+  const v=$('viewN'); const as=nihaiAylar();
+  if(!as.length){v.innerHTML=`<div class="empty">${S.loaded?'Henüz nihai karne yüklenmedi. Ay sonunda gelir.':'Veriler yükleniyor…'}</div>`;return;}
+  if(!S.nAy||!S.nihai[S.nAy]) S.nAy=as[as.length-1];
+  const N=S.nihai[S.nAy]; const sec=`<select class="day" id="nAySel" aria-label="Ay seç">${as.slice().reverse().map(a=>`<option value="${a}"${a===S.nAy?' selected':''}>${ayEt(a)}</option>`).join('')}</select>`;
+  const ekipler=Object.keys(N.ekipler).filter(e=>S.mod!=='ekip'||e===S.ekip);
+  const tek=S.mod==='ekip'?ekipler[0]:(S.nSec&&N.ekipler[S.nSec]?S.nSec:null);
+  if(!ekipler.length){v.innerHTML=`<div class="lhead"><p class="sect">Nihai karne</p>${sec}</div><div class="empty">Bu ayın nihai karnesinde ekibin bulunamadı.</div>`;return;}
+  if(tek){
+    const d=N.ekipler[tek]; const H=N.hedefler;
+    const satir=(x,i)=>{const [k,w,pay,payda,oran,skor,puan]=x; const h=H[k]||{ad:k,sk:[0,0,0,0]}; const veri=payda>0; const up=h.sk[3]>=h.sk[0];
+      return `<tr><td class="num">${i+1}</td><td><b>${esc(k)}</b> ${esc(h.ad)}</td><td class="num">${veri?pct(oran):'–'}</td><td><span class="sc s${skor}">${skor}</span></td><td class="num">${f2(puan)}</td><td class="num">${veri?pay+'/'+payda:'–'}</td><td class="num">${String(w).replace('.',',')}</td><td class="num">${esc(skalaTxt(h.sk))} ${up?'↑':'↓'}</td></tr>`;};
+    const apSatir=x=>{const [k,w,ad,skor,puan]=x; return `<tr class="aprow"><td></td><td><b>${esc(k)}</b> ${esc(ad)}</td><td class="num">–</td><td><span class="sc s${skor||0}">${skor??'–'}</span></td><td class="num">${f2(puan)}</td><td class="num">–</td><td class="num">${String(w).replace('.',',')}</td><td class="num">amir</td></tr>`;};
+    const notlar=(d.apNot||[]).filter(n=>!/—\s*$/.test(n));
+    v.innerHTML=`<div class="detail">
+      <div class="lhead"><p class="sect">${ayEt(S.nAy)} · nihai karne</p>${sec}</div>
+      ${S.mod==='ekip'?'':'<div><button class="btn" type="button" data-ngeri="1">← Tüm ekipler</button></div>'}
+      <div class="dhead"><span class="no">${esc(tek)}</span>
+        <div class="kpi"><small>Nihai puan</small><b class="nbig">${f2(d.nihai)}</b></div>
+        <div class="kpi"><small>Not</small><span class="sc ${notCls(d.nihaiNot)} nnot">${esc(d.nihaiNot||'–')}</span></div>
+        <div class="kpi"><small>PP</small><b>${f2(d.pp)}</b></div>
+        <div class="kpi"><small>Amir puanı</small><b>${f2(d.apPuan)}</b></div></div>
+      <div class="ninfo">
+        ${d.personel?`<p><b>Ekip:</b> ${esc(d.personel)}</p>`:''}
+        ${d.isOzet?`<p><b>Tamamlanan iş:</b> ${esc(d.isOzet)}</p>`:''}
+        ${notlar.length?`<p class="namir"><b>Amir notu:</b> ${notlar.map(esc).join(' · ')}</p>`:''}
+      </div>
+      <div class="tw"><table class="tbl kt"><thead><tr><th>#</th><th>Hedef</th><th>Oran</th><th>Skor</th><th>Puan</th><th>Pay/Payda</th><th>Ağırlık</th><th>Skala 2/3/4/5</th></tr></thead>
+      <tbody>${d.r.map(satir).join('')}<tr class="nsep"><td colspan="8">Amir puanlaması</td></tr>${(d.ap||[]).map(apSatir).join('')}</tbody>
+      <tfoot><tr><td></td><td><b>PP</b> (index hedefleri)</td><td></td><td></td><td class="num"><b>${f2(d.pp)}</b></td><td colspan="3"></td></tr>
+      <tr><td></td><td><b>Amir puanı</b></td><td></td><td></td><td class="num"><b>${f2(d.apPuan)}</b></td><td colspan="3"></td></tr>
+      <tr><td></td><td><b>Nihai puan</b> · not <b>${esc(d.nihaiNot||'–')}</b></td><td></td><td></td><td class="num"><b>${f2(d.nihai)}</b></td><td colspan="3"></td></tr>
+</tfoot></table></div>
+      <p class="status">Nihai puan, veri olmayan hedefler hariç ölçeklenen PP (${f2(d.ypp)}) ile amir puanının (${f2(d.apPuan)}) toplamıdır. Not skalası: A ≥ 4,10 · B 3,60–4,10 · C &lt; 3,60.${N.kayit?' '+esc(N.kayit):''}</p>
+    </div>`;
+    return;
+  }
+  const sira=ekipler.slice().sort((a,b)=>(N.ekipler[b].nihai||0)-(N.ekipler[a].nihai||0));
+  const say={}; sira.forEach(e=>{const n=N.ekipler[e].nihaiNot||'–';say[n]=(say[n]||0)+1;});
+  const isTop=s=>{const m=String(s||'').match(/Toplam\s+(\d+)/);return m?m[1]:'–';};
+  v.innerHTML=`<div class="detail"><div class="lhead"><p class="sect">${ayEt(S.nAy)} · nihai sıralama</p>${sec}</div>
+    <p class="nsay">${['A','B','C'].filter(n=>say[n]).map(n=>`<span class="sc ${notCls(n)}">${n}</span> ${say[n]} ekip`).join(' · ')}</p>
+    <div class="tw"><table class="tbl kt atbl"><thead><tr><th>#</th><th>Ekip</th><th>Nihai</th><th>Not</th><th>PP</th><th>Amir</th><th>Toplam iş</th><th>Amir notu</th></tr></thead><tbody>
+    ${sira.map((e,i)=>{const d=N.ekipler[e];const nt=(d.apNot||[]).filter(n=>!/—\s*$/.test(n));return `<tr class="krow" data-nekip="${e}"><td class="num">${i+1}</td><td><b>${e}</b></td><td class="num"><b>${f2(d.nihai)}</b></td><td><span class="sc ${notCls(d.nihaiNot)}">${esc(d.nihaiNot||'–')}</span></td><td class="num">${f2(d.pp)}</td><td class="num">${f2(d.apPuan)}</td><td class="num">${isTop(d.isOzet)}</td><td>${nt.length?'✎ var':'–'}</td></tr>`;}).join('')}
+    </tbody></table></div>
+    <p class="status">Bir ekibe dokun, nihai karnesinin tamamı açılsın. ${N.kayit?esc(N.kayit):''}</p></div>`;
+}
+
 // ---------- AI veri bloğu ----------
 function veriBlogu(t){
   const gun=S.days[t]; if(!gun) return 'VERİ YOK';
@@ -505,6 +568,7 @@ function veriBlogu(t){
     if(dg.nvs.length) out.push('NVS puanı düşen: '+dg.nvs.map(([e,n])=>e+' (−'+n+')').join(', '));
     out.push('Ekip toplamları (backlog hariç): '+dg.ekipler.map(([e,n])=>e+': '+n).join(', '));}
   {const hs=Object.keys(S.arac||{}).sort(); if(hs.length){const H=S.arac[hs[hs.length-1]]; out.push(`\nARAÇ TAKİP (${trT(H.hafta)}–${trT(H.bitis)}, ilk kontak açma / son kontak kapama; 06:00 öncesi ve 20:00 sonrası mesai dışı):`); for(const a of H.araclar){const o=aracOzet(a,H.gunler); out.push(`${a.ekip||'?'} ${a.plaka}: ort. ilk ${dkTxt(o.ortI)}, ort. son ${dkTxt(o.ortS)}, ort. kullanım ${sureTxt(o.ortSure)}, ${o.gun}/${H.gunler.length} gün, geç çıkış (08:45 sonrası) ${o.gec} gün, erken dönüş (17:30 öncesi) ${o.erken} gün, mesai dışı ${o.disi} | `+H.gunler.map(t=>{const x=a.g[t]||[];return kisa(t)+' '+(x[0]||'-')+'-'+(x[1]||'-');}).join(', '));}}}
+  {const as=Object.keys(S.nihai||{}).sort(); if(as.length){const N=S.nihai[as[as.length-1]]; out.push(`\nNİHAİ KARNE ${ayEt(as[as.length-1])} (ay sonu resmi sonuç; nihai puan = veri olmayan hedefler hariç ölçeklenen PP + amir puanı):`); for(const e of Object.keys(N.ekipler).sort()){const d=N.ekipler[e]; out.push(`${e}: nihai ${f2(d.nihai)} not ${d.nihaiNot}, PP ${f2(d.pp)}, amir puanı ${f2(d.apPuan)}, ${d.isOzet||''}${(d.apNot||[]).filter(n=>!/—\s*$/.test(n)).length?' | '+(d.apNot||[]).filter(n=>!/—\s*$/.test(n)).join('; '):''}`);}}}
   out.push('\nPP GEÇMİŞİ:');
   const ekipler=Object.keys(gun.ekipler).sort();
   out.push('tarih|'+ekipler.join('|'));
@@ -598,6 +662,7 @@ function render(){
   if(S.tab==='E') renderEkipler();
   if(S.tab==='D') renderDegisim();
   if(S.tab==='R') renderArac();
+  if(S.tab==='N') renderNihai();
   if(!$('full').hidden) renderFull();
 }
 function renderStrip(){
@@ -840,8 +905,8 @@ async function kaydet(){
 }
 
 // ---------- olaylar ----------
-function sekme(t){S.tab=t;$('eksik').hidden=t==='R';for(const x of 'ADER'){$('tab'+x).setAttribute('aria-selected',t===x);$('view'+x).hidden=t!==x;}if(t==='D')renderDegisim();if(t==='E')renderEkipler();if(t==='R')renderArac();}
-$('tabA').onclick=()=>sekme('A'); $('tabD').onclick=()=>sekme('D'); $('tabR').onclick=()=>{S.aracSec=null;sekme('R');}; $('tabE').onclick=()=>{S.team=null;sekme('E');};
+function sekme(t){S.tab=t;$('eksik').hidden=t==='R'||t==='N';for(const x of 'ADERN'){$('tab'+x).setAttribute('aria-selected',t===x);$('view'+x).hidden=t!==x;}if(t==='D')renderDegisim();if(t==='E')renderEkipler();if(t==='R')renderArac();if(t==='N')renderNihai();}
+$('tabA').onclick=()=>sekme('A'); $('tabD').onclick=()=>sekme('D'); $('tabR').onclick=()=>{S.aracSec=null;sekme('R');}; $('tabN').onclick=()=>{S.nSec=null;sekme('N');}; $('tabE').onclick=()=>{S.team=null;sekme('E');};
 $('daySel').onchange=e=>{S.sel=e.target.value;S.manual=S.sel!==gunler().slice(-1)[0];render();};
 $('upBtn').onclick=()=>{S.staged=[];renderStaged();$('upMsg').textContent='';$('sheet').hidden=false;};
 $('shClose').onclick=()=>{$('sheet').hidden=true;};
@@ -854,6 +919,11 @@ dr.addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('on');dosy
 $('shSave').onclick=kaydet;
 $('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sor(b.textContent);});
 $('strip').addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(b){S.team=b.dataset.team;sekme('E');}});
+$('viewN').addEventListener('click',e=>{
+  if(e.target.closest('[data-ngeri]')){S.nSec=null;renderNihai();return;}
+  const r=e.target.closest('[data-nekip]'); if(r){S.nSec=r.dataset.nekip;renderNihai();window.scrollTo({top:0});}
+});
+$('viewN').addEventListener('change',e=>{if(e.target.id==='nAySel'){S.nAy=e.target.value;renderNihai();}});
 $('viewR').addEventListener('click',e=>{
   if(e.target.closest('[data-aracgeri]')){S.aracSec=null;renderArac();return;}
   const r=e.target.closest('[data-arac]'); if(r){S.aracSec=r.dataset.arac;renderArac();window.scrollTo({top:0});}
@@ -895,7 +965,7 @@ async function coz(kim,sifre){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 function oturumAc(v){
-  S.mod=v.mod; S.ekip=v.ekip||null; S.days=tamamlaGunler(v.gunler||{}); S.arac=v.arac||{}; S.loaded=true; S.team=null;
+  S.mod=v.mod; S.ekip=v.ekip||null; S.days=tamamlaGunler(v.gunler||{}); S.arac=v.arac||{}; S.nihai=v.nihai||{}; S.loaded=true; S.team=null;
   S.sel=gunler().slice(-1)[0]||null;
   $('tabE').textContent=S.mod==='ekip'?'Karnem':'Ekipler';
   $('who').textContent=S.mod==='ekip'?S.ekip+' ekibi':'Yönetici';
