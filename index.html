@@ -278,6 +278,7 @@ select.day{background:var(--panel);border:1px solid var(--line);border-radius:8p
 .nhazir .btn{padding:5px 10px;font-size:13px}
 .nsonuc{font-size:13px;color:var(--muted);min-height:18px} .nsonuc b{color:var(--fg)} .nsonuc .err{color:#c0392b}
 .nsure-alan{display:grid;gap:6px} .nsure-alan label{font-size:13px;color:var(--muted)}
+.nsil{color:#c0392b} .nsil.onay{background:#c0392b;color:#fff;border-color:#c0392b}
 .sect{font-family:var(--f-head);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}
 
 /* yükleme paneli */
@@ -1041,6 +1042,7 @@ function nKart(x,yon){
     if(x.durum!=='İptal edildi') h+=`<button class="btn primary" type="button" data-d="İptal edildi" data-id="${x.id}">İptal edildi</button>`;
     if(nAcik(x)) h+=`<button class="btn" type="button" data-bek="${x.id}">${x.durum==='Beklemede'?'Süreyi değiştir':'Beklemeye al'}</button>`;
     if(x.durum!=='Bekliyor') h+=`<button class="btn" type="button" data-d="Bekliyor" data-id="${x.id}">Geri al</button>`;
+    h+=NT.silOnay===String(x.id)?`<button class="btn nsil onay" type="button" data-ysil="${x.id}">Eminim, sil</button><button class="btn" type="button" data-silvaz="1">Vazgeç</button>`:`<button class="btn nsil" type="button" data-silsor="${x.id}">Sil</button>`;
   } else if(x.durum==='Bekliyor') h+=`<button class="btn" type="button" data-sil="${x.id}">Notu geri çek</button>`;
   h+='</div>';
   if(yon&&NT.bek===String(x.id)) h+=`<div class="nbek"><label for="nBekSure">İşin kaç saati kaldı?</label>${nSaatAlan('nBekSure',nKalan(x.son_sure))}<div><button class="btn primary" type="button" data-bekkay="${x.id}">Beklemeye al</button><button class="btn" type="button" data-bekvaz="1">Vazgeç</button></div><small>Mesai içinde 1 saat önce, mesai dışında son iş günü 17:00'de haber verilir.</small></div>`;
@@ -1090,6 +1092,9 @@ document.addEventListener('click',async e=>{
   if(b.dataset.kop){try{await navigator.clipboard.writeText(b.dataset.kop);b.textContent='Kopyalandı';}catch(x){}return;}
   if(b.dataset.sil){b.disabled=true;try{await rpc('not_geri_al',{p_ekip:S.ekip,p_sifre:S.nsifre,p_id:+b.dataset.sil});NT.liste=NT.liste.filter(x=>String(x.id)!==b.dataset.sil);renderNotlar();}catch(x){b.disabled=false;b.textContent='Olmadı, tekrar dene';}return;}
   if(b.dataset.saat){const i=$(b.dataset.hedef);i.value=b.dataset.saat;i.dispatchEvent(new Event('input',{bubbles:true}));return;}
+  if(b.dataset.silsor){NT.silOnay=b.dataset.silsor;renderNotlar();return;}
+  if(b.dataset.silvaz){NT.silOnay=null;renderNotlar();return;}
+  if(b.dataset.ysil){b.disabled=true;try{await rpc('not_sil',{p_sifre:S.nsifre,p_id:+b.dataset.ysil});NT.liste=NT.liste.filter(x=>String(x.id)!==b.dataset.ysil);NT.silOnay=null;nRozet();renderNotlar();}catch(x){b.disabled=false;b.textContent=x.message==='fonk'?'Önce SQL güncellemesi gerekli':'Olmadı, tekrar dene';}return;}
   if(b.dataset.bek){NT.bek=b.dataset.bek;renderNotlar();const i=$('nBekSure');if(i)i.focus();return;}
   if(b.dataset.bekvaz){NT.bek=null;renderNotlar();return;}
   if(b.dataset.bekkay){
