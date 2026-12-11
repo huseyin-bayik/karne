@@ -260,17 +260,6 @@ select.day{background:var(--panel);border:1px solid var(--line);border-radius:8p
 .nalt>span{margin-right:auto}
 .nnot{flex:1 1 160px;font-size:13px;padding:6px 8px}
 .nbos{color:var(--muted)}
-.ndurum.bkl{background:#e3ecfa;color:#1f4f9a}
-:root[data-theme="dark"] .ndurum.bkl{background:#1b2a40;color:#9cc0f5}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ndurum.bkl{background:#1b2a40;color:#9cc0f5}}
-.nsure{margin:4px 0;font-size:13px;color:var(--muted)} .nsure b{color:#c0392b}
-.nkart.doldu{border-color:#c0392b}
-.nform i{font-style:normal;opacity:.7}
-.nbek{margin-top:10px;padding:10px;border-radius:8px;background:var(--sunk);display:grid;gap:8px}
-.nbek label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
-.nbek input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
-.nbek div{display:flex;gap:6px} .nbek small{color:var(--muted)}
-.nform input[type=datetime-local]{min-height:40px}
 .sect{font-family:var(--f-head);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}
 
 /* yükleme paneli */
@@ -993,17 +982,13 @@ $('stopBtn').onclick=()=>S.ctl&&S.ctl.abort();
 render();
 // ---------- iptal notları (Supabase) ----------
 const SB_URL='https://aezyunsvmkgxneegkfey.supabase.co', SB_KEY='sb_publishable_D2-orL6lxNu6xF_hmK7igA_wmLulrC_';
-const NT={liste:[],filtre:'Bekliyor',yukleniyor:false,hata:'',gonderiliyor:false,bek:null};
-const nDurumSinif=d=>d==='İptal edildi'?'ok':d==='Reddedildi'?'red':d==='Beklemede'?'bkl':'bek';
+const NT={liste:[],filtre:'Bekliyor',yukleniyor:false,hata:'',gonderiliyor:false};
+const nDurumSinif=d=>d==='İptal edildi'?'ok':d==='Reddedildi'?'red':'bek';
 const nTarih=t=>{const d=new Date(t);return d.toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});};
-const nGun=t=>{const d=new Date(t);return d.toLocaleDateString('tr-TR',{weekday:'short',day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});};
-const nInp=t=>{const d=t?new Date(t):new Date(Date.now()+864e5);d.setSeconds(0,0);const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;};
-const nAcik=x=>x.durum==='Bekliyor'||x.durum==='Beklemede';
-const nDoldu=x=>nAcik(x)&&x.son_sure&&new Date(x.son_sure)<=new Date();
 async function rpc(fn,args){
   const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'apikey':SB_KEY,'Content-Type':'application/json'},SB_KEY.startsWith('eyJ')?{'Authorization':'Bearer '+SB_KEY}:{}),body:JSON.stringify(args)});
   const t=await r.text(); let j=null; try{j=t?JSON.parse(t):null;}catch(e){}
-  if(!r.ok){const m=(j&&j.message)||'';throw new Error(m.includes('yetkisiz')?'yetkisiz':m.includes('hizmet_no')?'hizmet':m.includes('aciklama')?'aciklama':m.includes('son_sure')?'sure':'ag');}
+  if(!r.ok){const m=(j&&j.message)||'';throw new Error(m.includes('yetkisiz')?'yetkisiz':m.includes('hizmet_no')?'hizmet':m.includes('aciklama')?'aciklama':'ag');}
   return j;
 }
 const nKim=()=>S.mod==='ekip'?S.ekip:'yonetici';
@@ -1013,29 +998,17 @@ async function notlarYukle(){
   catch(e){NT.hata=e.message==='yetkisiz'?'Notlara erişilemedi. Çıkış yapıp yeniden giriş yap.':'Notlar yüklenemedi. İnternet bağlantını kontrol et.';}
   NT.yukleniyor=false; nRozet(); renderNotlar();
 }
-function nRozet(){const n=NT.liste.filter(x=>x.durum==='Bekliyor'||nDoldu(x)).length;$('tabI').textContent='İptaller'+(S.mod!=='ekip'&&n?` (${n})`:'');}
+function nRozet(){const n=NT.liste.filter(x=>x.durum==='Bekliyor').length;$('tabI').textContent='İptaller'+(S.mod!=='ekip'&&n?` (${n})`:'');}
 function nKart(x,yon){
-  let h=`<li class="nkart${nDoldu(x)?' doldu':''}"><div class="nust">${yon?`<b class="nekip">${esc(x.ekip)}</b>`:''}<span class="nhiz">${esc(x.hizmet_no)}</span>`;
+  let h=`<li class="nkart"><div class="nust">${yon?`<b class="nekip">${esc(x.ekip)}</b>`:''}<span class="nhiz">${esc(x.hizmet_no)}</span>`;
   if(yon) h+=`<button class="btn nkop" type="button" data-kop="${esc(x.hizmet_no)}">Kopyala</button>`;
   h+=`<span class="ndurum ${nDurumSinif(x.durum)}">${esc(x.durum)}</span></div><p class="naci">${esc(x.aciklama)}</p>`;
-  if(x.son_sure){
-    h+=`<p class="nsure">${nDoldu(x)?'<b>Süresi doldu</b> · ':''}Süre: ${nGun(x.son_sure)}`;
-    if(yon&&nAcik(x)&&x.bildirim_zamani) h+=` · Hatırlatma: ${x.bildirildi?'gönderildi ✓':nGun(x.bildirim_zamani)}`;
-    h+='</p>';
-  }
   if(x.yonetici_notu) h+=`<p class="nyon">Amir notu: ${esc(x.yonetici_notu)}</p>`;
   h+=`<div class="nalt"><span>${nTarih(x.olusturma)}</span>`;
-  if(yon){
-    h+=`<input class="nnot" data-id="${x.id}" placeholder="Not (isteğe bağlı)" value="${esc(x.yonetici_notu||'')}" maxlength="300">`;
-    if(x.durum!=='İptal edildi') h+=`<button class="btn primary" type="button" data-d="İptal edildi" data-id="${x.id}">İptal edildi</button>`;
-    if(nAcik(x)) h+=`<button class="btn" type="button" data-bek="${x.id}">${x.durum==='Beklemede'?'Süreyi değiştir':'Beklemeye al'}</button>`;
-    if(x.durum!=='Bekliyor') h+=`<button class="btn" type="button" data-d="Bekliyor" data-id="${x.id}">Geri al</button>`;
-  } else if(x.durum==='Bekliyor') h+=`<button class="btn" type="button" data-sil="${x.id}">Notu geri çek</button>`;
-  h+='</div>';
-  if(yon&&NT.bek===String(x.id)) h+=`<div class="nbek"><label>İşin süresi ne zaman doluyor?<input type="datetime-local" id="nBekSure" value="${nInp(x.son_sure)}"></label><div><button class="btn primary" type="button" data-bekkay="${x.id}">Beklemeye al</button><button class="btn" type="button" data-bekvaz="1">Vazgeç</button></div><small>Mesai içinde 1 saat önce, mesai dışında son iş günü 17:00'de haber verilir.</small></div>`;
-  return h+'</li>';
+  if(yon) h+=`<input class="nnot" data-id="${x.id}" placeholder="Not (isteğe bağlı)" value="${esc(x.yonetici_notu||'')}" maxlength="300"><button class="btn primary" type="button" data-d="İptal edildi" data-id="${x.id}">İptal edildi</button><button class="btn" type="button" data-d="Reddedildi" data-id="${x.id}">Reddet</button>${x.durum!=='Bekliyor'?`<button class="btn" type="button" data-d="Bekliyor" data-id="${x.id}">Geri al</button>`:''}`;
+  else if(x.durum==='Bekliyor') h+=`<button class="btn" type="button" data-sil="${x.id}">Notu geri çek</button>`;
+  return h+'</div></li>';
 }
-function nSirala(l){return l.slice().sort((a,b)=>{const sa=nAcik(a)&&a.son_sure,sb=nAcik(b)&&b.son_sure;if(sa&&sb)return new Date(a.son_sure)-new Date(b.son_sure);if(sa)return -1;if(sb)return 1;return new Date(b.olusturma)-new Date(a.olusturma);});}
 function renderNotlar(){
   const v=$('viewI'); if(!v||S.tab!=='I') return;
   const yon=S.mod!=='ekip'; let h='';
@@ -1043,17 +1016,14 @@ function renderNotlar(){
     h+=`<form id="nForm" class="nform"><h3>İptal edilecek iş bildir</h3>
       <label>Hizmet numarası<input id="nHiz" inputmode="numeric" autocomplete="off" maxlength="40" required></label>
       <label>Açıklama<textarea id="nAci" rows="3" maxlength="1000" placeholder="Neden iptal edilmeli? (müşteri vazgeçti, adres yanlış…)" required></textarea></label>
-      <label>İşin süresi ne zaman doluyor? <i>(biliyorsan)</i><input id="nSure" type="datetime-local"></label>
       <div class="nfalt"><span id="nMsg" class="nmsg"></span><button class="btn primary" type="submit" ${NT.gonderiliyor?'disabled':''}>${NT.gonderiliyor?'Gönderiliyor…':'Gönder'}</button></div></form>`;
   }
-  const fl=['Bekliyor','Beklemede','İptal edildi'].concat(NT.liste.some(x=>x.durum==='Reddedildi')?['Reddedildi']:[],['Tümü']);
-  if(!fl.includes(NT.filtre)) NT.filtre='Bekliyor';
   const say=d=>NT.liste.filter(x=>d==='Tümü'||x.durum===d).length;
-  h+=`<div class="nbas"><h3>${yon?'Ekiplerden gelen notlar':'Gönderdiğim notlar'}</h3><div class="nfil">${fl.map(d=>`<button class="btn${NT.filtre===d?' primary':''}" type="button" data-f="${d}">${d} ${say(d)}</button>`).join('')}<button class="btn" type="button" id="nYenile">Yenile</button></div></div>`;
+  h+=`<div class="nbas"><h3>${yon?'Ekiplerden gelen notlar':'Gönderdiğim notlar'}</h3><div class="nfil">${['Bekliyor','İptal edildi','Reddedildi','Tümü'].map(d=>`<button class="btn${NT.filtre===d?' primary':''}" type="button" data-f="${d}">${d} ${say(d)}</button>`).join('')}<button class="btn" type="button" id="nYenile">Yenile</button></div></div>`;
   if(NT.yukleniyor&&!NT.liste.length) h+='<p class="nbos">Yükleniyor…</p>';
   else if(NT.hata) h+=`<p class="nbos err">${esc(NT.hata)}</p>`;
   else{
-    const l=nSirala(NT.liste.filter(x=>NT.filtre==='Tümü'||x.durum===NT.filtre));
+    const l=NT.liste.filter(x=>NT.filtre==='Tümü'||x.durum===NT.filtre);
     h+=l.length?`<ul class="nlist">${l.map(x=>nKart(x,yon)).join('')}</ul>`:'<p class="nbos">Bu listede not yok.</p>';
   }
   v.innerHTML=h;
@@ -1061,12 +1031,12 @@ function renderNotlar(){
 function nMesaj(t,err){const m=$('nMsg');if(m){m.textContent=t;m.className='nmsg'+(err?' err':'');}}
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='nForm') return; e.preventDefault();
-  const hz=$('nHiz').value.trim(), ac=$('nAci').value.trim(), su=$('nSure').value;
+  const hz=$('nHiz').value.trim(), ac=$('nAci').value.trim();
   if(hz.length<3){nMesaj('Hizmet numarasını yaz.',true);return;}
   if(ac.length<3){nMesaj('Kısa bir açıklama yaz.',true);return;}
   NT.gonderiliyor=true; $('nForm').querySelector('button[type=submit]').disabled=true;
-  try{const r=await rpc('not_ekle',Object.assign({p_ekip:S.ekip,p_sifre:S.nsifre,p_hizmet:hz,p_aciklama:ac},su?{p_son_sure:new Date(su).toISOString()}:{})); NT.liste.unshift(r); NT.filtre='Bekliyor'; NT.gonderiliyor=false; renderNotlar(); nMesaj('Not gönderildi.');}
-  catch(err){NT.gonderiliyor=false; renderNotlar(); $('nHiz').value=hz; $('nAci').value=ac; $('nSure').value=su; nMesaj(err.message==='yetkisiz'?'Yetki hatası. Çıkış yapıp yeniden gir.':'Gönderilemedi. Bağlantıyı kontrol edip tekrar dene.',true);}
+  try{const r=await rpc('not_ekle',{p_ekip:S.ekip,p_sifre:S.nsifre,p_hizmet:hz,p_aciklama:ac}); NT.liste.unshift(r); NT.filtre='Bekliyor'; NT.gonderiliyor=false; renderNotlar(); nMesaj('Not gönderildi.');}
+  catch(err){NT.gonderiliyor=false; renderNotlar(); $('nHiz').value=hz; $('nAci').value=ac; nMesaj(err.message==='yetkisiz'?'Yetki hatası. Çıkış yapıp yeniden gir.':'Gönderilemedi. Bağlantıyı kontrol edip tekrar dene.',true);}
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('#viewI button'); if(!b) return;
@@ -1074,15 +1044,6 @@ document.addEventListener('click',async e=>{
   if(b.id==='nYenile'){notlarYukle();return;}
   if(b.dataset.kop){try{await navigator.clipboard.writeText(b.dataset.kop);b.textContent='Kopyalandı';}catch(x){}return;}
   if(b.dataset.sil){b.disabled=true;try{await rpc('not_geri_al',{p_ekip:S.ekip,p_sifre:S.nsifre,p_id:+b.dataset.sil});NT.liste=NT.liste.filter(x=>String(x.id)!==b.dataset.sil);renderNotlar();}catch(x){b.disabled=false;b.textContent='Olmadı, tekrar dene';}return;}
-  if(b.dataset.bek){NT.bek=b.dataset.bek;renderNotlar();const i=$('nBekSure');if(i)i.focus();return;}
-  if(b.dataset.bekvaz){NT.bek=null;renderNotlar();return;}
-  if(b.dataset.bekkay){
-    const id=+b.dataset.bekkay, v=$('nBekSure').value, inp=document.querySelector(`.nnot[data-id="${id}"]`);
-    if(!v){$('nBekSure').focus();return;}
-    b.disabled=true;
-    try{const r=await rpc('durum_guncelle',{p_sifre:S.nsifre,p_id:id,p_durum:'Beklemede',p_not:inp?inp.value:'',p_son_sure:new Date(v).toISOString()});const i=NT.liste.findIndex(x=>String(x.id)===String(id));if(i>=0&&r)NT.liste[i]=r;NT.bek=null;nRozet();renderNotlar();}
-    catch(x){b.disabled=false;b.textContent='Olmadı, tekrar dene';}
-    return;}
   if(b.dataset.d){
     const id=+b.dataset.id, inp=document.querySelector(`.nnot[data-id="${id}"]`);
     b.disabled=true;
