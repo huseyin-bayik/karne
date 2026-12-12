@@ -1,4 +1,32 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#15325e"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-title" content="Karne"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>html{-webkit-text-size-adjust:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Kızıltoprak Karne</title>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#15325e"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-title" content="Karne"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>html{-webkit-text-size-adjust:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}.hwrap{overflow-x:auto}
+.htab{width:100%;border-collapse:separate;border-spacing:4px;font-variant-numeric:tabular-nums}
+.htab th{font-size:12.5px;color:var(--muted);text-align:center;font-weight:600}
+.htab tbody th,.htab tfoot th{text-align:left;color:var(--fg);font-size:15px;white-space:nowrap}
+.htab tbody tr{cursor:pointer}
+.hc{border-radius:10px;text-align:center;padding:8px 4px;min-width:84px}
+.hc b{display:block;font-size:24px;line-height:1.1}
+.hc small{display:block;font-size:11px;opacity:.85}
+.htab tfoot td{text-align:center;font-size:15px;color:var(--muted)}
+.h0{background:#fbe1df;color:#a3281d}.h1{background:#fff3d6;color:#8a5a00}.h2{background:#dff3e4;color:#1d6b35}.hn{background:var(--sunk,#eef1f4);color:var(--muted)}
+:root[data-theme="dark"] .h0{background:#3a1a17;color:#f09a90}:root[data-theme="dark"] .h1{background:#3a2e12;color:#f0c66a}:root[data-theme="dark"] .h2{background:#173322;color:#7fd39a}:root[data-theme="dark"] .hn{background:#1c2633}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .h0{background:#3a1a17;color:#f09a90}:root:not([data-theme="light"]) .h1{background:#3a2e12;color:#f0c66a}:root:not([data-theme="light"]) .h2{background:#173322;color:#7fd39a}:root:not([data-theme="light"]) .hn{background:#1c2633}}
+.hdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.hleg{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;margin:8px 0 18px}.hleg span{padding:3px 8px;border-radius:999px}
+.hcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.hcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;scroll-margin-top:12px}
+.hcard h3{margin:0 0 6px;font-size:18px}
+.hrow{padding:10px 0;border-top:1px solid var(--line)}.hrow:first-of-type{border-top:0}
+.htop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hpill{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.hbar{position:relative;height:16px;margin:16px 0 8px;border-radius:6px;overflow:visible}
+.hz{position:absolute;top:0;bottom:0;opacity:.55}.z1{background:#d1432f;border-radius:6px 0 0 6px}.z2{background:#e5801f}.z3{background:#e3b341}.z4{background:#9ccc65}.z5{background:#2e8b57;border-radius:0 6px 6px 0}
+.hk{position:absolute;top:-14px;bottom:0;border-left:1px dashed var(--muted)}.hk b{position:absolute;top:-2px;left:2px;font-size:10px;font-style:normal;color:var(--muted)}
+.hm{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%}
+.hm.simdi{width:14px;height:14px;background:var(--fg);border:2px solid var(--panel)}
+.hm.son{width:12px;height:12px;border:2px solid var(--fg);background:transparent}
+.hm.dus{width:3px;height:22px;border-radius:2px;background:#c0392b}
+.hnot{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.45}.hnot b{color:var(--fg)}.hnot b.kotu{color:#c0392b}
+</style></head><body><title>Kızıltoprak Karne</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
@@ -306,8 +334,9 @@ select.day{background:var(--panel);border:1px solid var(--line);border-radius:8p
       <button id="tabA" role="tab" aria-selected="false" type="button" hidden>Asistan</button>
       <button id="tabD" role="tab" aria-selected="false" type="button">Değişim</button>
       <button id="tabE" role="tab" aria-selected="true" type="button">Ekipler</button>
-      <button id="tabR" role="tab" aria-selected="false" type="button">Araç</button>
-      <button id="tabN" role="tab" aria-selected="false" type="button">Nihai</button>
+      <button id="tabR" role="tab" aria-selected="false" type="button" hidden>Araç</button>
+      <button id="tabN" role="tab" aria-selected="false" type="button" hidden>Nihai</button>
+      <button id="tabH" role="tab" aria-selected="false" type="button" hidden>İptal hakkı</button>
       <button id="tabI" role="tab" aria-selected="false" type="button" hidden>İptaller</button>
     </div>
   </header>
@@ -333,6 +362,7 @@ select.day{background:var(--panel);border:1px solid var(--line);border-radius:8p
   <section id="viewR" hidden></section>
   <section id="viewN" hidden></section>
   <section id="viewI" hidden></section>
+  <section id="viewH" hidden></section>
 </div>
 
 <div class="full" id="full" hidden></div>
@@ -698,6 +728,59 @@ function mdYaz(el,text,final){
   });
 }
 
+// ---------- iptal hakkı (yalnız yönetici) ----------
+const HAK_H=[['T25','İnternet kurulum'],['T27','TV kurulum'],['T8','Dönüşüm']];
+function hakHesap(sk,w,pay,payda){
+  if(!(payda>0)) return {yok:true};
+  const s=skorBul(true,sk,pay/payda);
+  const say=(p,d)=>{const s0=skorBul(true,sk,p/d);if(s0===1)return Infinity;let k=0;while(k<999&&skorBul(true,sk,p/(d+k+1))===s0)k++;return k;};
+  const hak=say(pay,payda);
+  const sonra=hak===Infinity?1:skorBul(true,sk,pay/(payda+hak+1));
+  let ek=null; if(hak!==Infinity&&s<5||hak!==Infinity){for(let j=1;j<=200;j++){const h2=say(pay+j,payda+j);if(h2>hak&&skorBul(true,sk,(pay+j)/(payda+j))===s){ek=j;break;}if(skorBul(true,sk,(pay+j)/(payda+j))>s)break;}}
+  return {pay,payda,oran:pay/payda,s,hak,sonra,ppKayip:hak===Infinity?0:Math.round(w*(s-sonra)*100)/100,sonOran:hak===Infinity?null:pay/(payda+hak),dusOran:hak===Infinity?null:pay/(payda+hak+1),ek,sk};
+}
+function hakSinif(x){return x.yok||x.hak===Infinity?'hn':x.hak===0?'h0':x.hak===1?'h1':'h2';}
+function hakBar(x){
+  const lo=Math.max(0,Math.min(x.sk[0]-0.06,(x.dusOran??x.oran)-0.02)), hi=1, P=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  const ticks=x.sk.map((t,i)=>`<i class="hk" style="left:${P(t)}%"><b>${i+2}</b></i>`).join('');
+  const bolge=x.sk.map((t,i)=>{const a=P(t),b=P(i<3?x.sk[i+1]:1);return `<i class="hz z${i+2}" style="left:${a}%;width:${b-a}%"></i>`;}).join('')+`<i class="hz z1" style="left:0;width:${P(x.sk[0])}%"></i>`;
+  return `<div class="hbar">${bolge}${ticks}${x.dusOran!=null?`<i class="hm dus" style="left:${P(x.dusOran)}%" title="1 iptal fazlası"></i>`:''}${x.sonOran!=null&&x.hak>0?`<i class="hm son" style="left:${P(x.sonOran)}%" title="haklar kullanılınca"></i>`:''}<i class="hm simdi" style="left:${P(x.oran)}%" title="şu an"></i></div>`;
+}
+function renderHak(){
+  const v=$('viewH'); const gun=S.days[S.sel];
+  if(!gun){v.innerHTML=`<div class="empty">Veriler yükleniyor…</div>`;return;}
+  const ek=Object.keys(gun.ekipler).sort();
+  const T={}; for(const e of ek){T[e]={};for(const [k] of HAK_H){const r=gun.ekipler[e].r.find(y=>y[0]===k);const h=gun.hedefler[k];T[e][k]=r&&h?hakHesap(h.sk,r[1],r[2],r[3]):{yok:true};}}
+  const top=k=>ek.reduce((a,e)=>{const x=T[e][k];return a+(x.yok||x.hak===Infinity?0:x.hak);},0);
+  const hucre=x=>x.yok?`<td class="hc hn"><b>–</b><small>veri yok</small></td>`:x.hak===Infinity?`<td class="hc hn"><b>∞</b><small>puan zaten 1</small></td>`:`<td class="hc ${hakSinif(x)}"><b>${x.hak}</b><small>${x.hak?'aşılırsa':'1 iptal'}: ${x.s}→${x.sonra}</small></td>`;
+  let h=`<div class="lhead"><p class="sect">${trT(S.sel)} · puanı düşürmeden yapılabilecek iptal</p></div>
+  <div class="hwrap"><table class="htab"><thead><tr><th>Ekip</th>${HAK_H.map(([,a])=>`<th>${a}</th>`).join('')}</tr></thead><tbody>
+  ${ek.map(e=>`<tr data-hekip="${e}"><th><span class="hdot" style="background:${ecol(e)}"></span>${e}</th>${HAK_H.map(([k])=>hucre(T[e][k])).join('')}</tr>`).join('')}
+  </tbody><tfoot><tr><th>Toplam</th>${HAK_H.map(([k])=>`<td><b>${top(k)}</b></td>`).join('')}</tr></tfoot></table></div>
+  <p class="hleg"><span class="h0">0 · tek iptal puanı düşürür</span><span class="h1">1 hak</span><span class="h2">2+ hak</span><span class="hn">hesap dışı</span></p>
+  <p class="sect">Ekip ekip ayrıntı</p><div class="hcards">`;
+  for(const e of ek){
+    h+=`<div class="hcard" id="hk-${e}"><h3><span class="hdot" style="background:${ecol(e)}"></span>${e}</h3>`;
+    for(const [k,ad] of HAK_H){const x=T[e][k];
+      h+=`<div class="hrow"><div class="htop"><b>${ad}</b>`;
+      if(x.yok){h+=`<span class="hpill hn">veri yok</span></div><p class="hnot">Bu ay bu türde iş yok. İlk iş iptal olursa oran %0 olur.</p></div>`;continue;}
+      h+=`<span class="hpill ${hakSinif(x)}">${x.hak===Infinity?'sınırsız':x.hak+' hak'}</span></div>`;
+      h+=hakBar(x);
+      h+=`<p class="hnot">Şu an <b>${x.pay}/${x.payda}</b> · ${yz(x.oran)} · <b>${x.s} puan</b>.`;
+      if(x.hak===Infinity) h+=` Puan zaten en düşük seviyede, iptal puanı daha fazla düşürmez.`;
+      else{
+        if(x.hak>0) h+=` ${x.hak} iptal yapılırsa ${yz(x.sonOran)} olur, puan ${x.s}'te kalır.`;
+        h+=` ${x.hak+1}. iptal ${yz(x.dusOran)}'a indirir, puan <b class="kotu">${x.s}→${x.sonra}</b> (PP −${f2(x.ppKayip)}).`;
+        if(x.ek) h+=` +1 hak için <b>${x.ek}</b> başarılı iş daha gerekir.`;
+      }
+      h+=`</p></div>`;
+    }
+    h+=`</div>`;
+  }
+  h+=`</div><p class="status">İptal edilen iş başarısız sayılır: işin türüne göre hedefin paydasına eklenir, paya eklenmez. Çubukta dolu nokta bugünkü oran, halka hakların tamamı kullanılınca oluşacak oran, kırmızı çizgi bir iptal fazlası. Rakamlar puan eşikleri.</p>`;
+  v.innerHTML=h;
+}
+
 // ---------- render ----------
 function setDurum(t,err){const s=$('status');s.hidden=!t;s.textContent=t||'';s.className='status'+(err?' err':'');}
 function render(){
@@ -709,7 +792,10 @@ function render(){
   if(S.tab==='E') renderEkipler();
   if(S.tab==='D') renderDegisim();
   if(S.tab==='R') renderArac();
+  const nAy=(S.sel||'').slice(0,7); $('tabN').hidden=!(S.nihai&&S.nihai[nAy]); if($('tabN').hidden&&S.tab==='N') sekme('E');
+  if(!$('tabN').hidden) S.nAy=nAy;
   if(S.tab==='N') renderNihai();
+  if(S.tab==='H') renderHak();
   if(!$('full').hidden) renderFull();
 }
 function renderStrip(){
@@ -952,8 +1038,8 @@ async function kaydet(){
 }
 
 // ---------- olaylar ----------
-function sekme(t){S.tab=t;$('eksik').hidden=t==='R'||t==='N'||t==='I';for(const x of 'ADERNI'){$('tab'+x).setAttribute('aria-selected',t===x);$('view'+x).hidden=t!==x;}if(t==='D')renderDegisim();if(t==='E')renderEkipler();if(t==='R')renderArac();if(t==='N')renderNihai();if(t==='I')renderNotlar();}
-$('tabA').onclick=()=>sekme('A'); $('tabD').onclick=()=>sekme('D'); $('tabR').onclick=()=>{S.aracSec=null;sekme('R');}; $('tabN').onclick=()=>{S.nSec=null;sekme('N');}; $('tabE').onclick=()=>{S.team=null;sekme('E');}; $('tabI').onclick=()=>{sekme('I');notlarYukle();};
+function sekme(t){S.tab=t;$('eksik').hidden=t==='R'||t==='N'||t==='I';for(const x of 'ADERNIH'){$('tab'+x).setAttribute('aria-selected',t===x);$('view'+x).hidden=t!==x;}if(t==='D')renderDegisim();if(t==='H')renderHak();if(t==='E')renderEkipler();if(t==='R')renderArac();if(t==='N')renderNihai();if(t==='I')renderNotlar();}
+$('tabA').onclick=()=>sekme('A'); $('tabH').onclick=()=>sekme('H'); $('tabD').onclick=()=>sekme('D'); $('tabR').onclick=()=>{S.aracSec=null;sekme('R');}; $('tabN').onclick=()=>{S.nSec=null;sekme('N');}; $('tabE').onclick=()=>{S.team=null;sekme('E');}; $('tabI').onclick=()=>{sekme('I');notlarYukle();};
 $('daySel').onchange=e=>{S.sel=e.target.value;S.manual=S.sel!==gunler().slice(-1)[0];render();};
 $('upBtn').onclick=()=>{S.staged=[];renderStaged();$('upMsg').textContent='';$('sheet').hidden=false;};
 $('shClose').onclick=()=>{$('sheet').hidden=true;};
@@ -970,6 +1056,7 @@ $('viewN').addEventListener('click',e=>{
   if(e.target.closest('[data-ngeri]')){S.nSec=null;renderNihai();return;}
   const r=e.target.closest('[data-nekip]'); if(r){S.nSec=r.dataset.nekip;renderNihai();window.scrollTo({top:0});}
 });
+$('viewH').addEventListener('click',e=>{const r=e.target.closest('[data-hekip]');if(r){const c=document.getElementById('hk-'+r.dataset.hekip);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}});
 $('viewN').addEventListener('change',e=>{if(e.target.id==='nAySel'){S.nAy=e.target.value;renderNihai();}});
 $('viewR').addEventListener('click',e=>{
   if(e.target.closest('[data-aracgeri]')){S.aracSec=null;renderArac();return;}
@@ -1128,7 +1215,7 @@ function oturumAc(v,sifre){
   S.nsifre=norm(sifre); NT.liste=[]; if(SB_URL.startsWith('http')){$('tabI').hidden=false; notlarYukle();}
   S.mod=v.mod; S.ekip=v.ekip||null; S.days=tamamlaGunler(v.gunler||{}); S.arac=v.arac||{}; S.nihai=v.nihai||{}; S.loaded=true; S.team=null;
   S.sel=gunler().slice(-1)[0]||null;
-  $('tabE').textContent=S.mod==='ekip'?'Karnem':'Ekipler';
+  $('tabE').textContent=S.mod==='ekip'?'Karnem':'Ekipler'; $('tabH').hidden=S.mod==='ekip';
   $('who').textContent=S.mod==='ekip'?S.ekip+' ekibi':'Yönetici';
   $('who').hidden=false; $('cikis').hidden=false; $('login').hidden=true;
   setDurum(''); sekme('E'); render();
