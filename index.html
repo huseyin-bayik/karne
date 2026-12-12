@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#15325e"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-title" content="Karne"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>html{-webkit-text-size-adjust:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}.hwrap{overflow-x:auto}
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#15325e"><script>try{var _t=localStorage.getItem("karneTema");if(_t==="light"||_t==="dark")document.documentElement.dataset.theme=_t;}catch(e){}</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-title" content="Karne"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>html{-webkit-text-size-adjust:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}.hwrap{overflow-x:auto}
 .htab{width:100%;border-collapse:separate;border-spacing:4px;font-variant-numeric:tabular-nums}
 .htab th{font-size:12.5px;color:var(--muted);text-align:center;font-weight:600}
 .htab tbody th,.htab tfoot th{text-align:left;color:var(--fg);font-size:15px;white-space:nowrap}
@@ -33,6 +33,7 @@
 .hgir{display:block;font-style:normal;font-size:11px;font-weight:700;margin-top:2px}
 .hlist{margin-bottom:14px}.hli{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
 .hli .hhz{color:var(--muted);font-variant-numeric:tabular-nums}.hli .hzm{margin-left:auto;color:var(--muted);font-size:12px}.hli .btn{padding:3px 10px;font-size:12px}
+:root[data-theme="light"]{color-scheme:light}.tema{white-space:nowrap}.lbox .tema{justify-self:center;margin-top:4px;font-size:13px;padding:5px 12px}
 </style></head><body><title>Kızıltoprak Karne</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -334,7 +335,7 @@ select.day{background:var(--panel);border:1px solid var(--line);border-radius:8p
   <header class="top">
     <div class="brand"><h1>Ekip Karnesi</h1><span>Kızıltoprak TM</span></div>
     <div class="ctrl">
-      <span id="who" hidden></span><select id="daySel" class="day" aria-label="Gün seç"></select><button id="cikis" class="btn" type="button" hidden>Çıkış</button>
+      <span id="who" hidden></span><select id="daySel" class="day" aria-label="Gün seç"></select><button id="tema" class="btn tema" type="button" aria-label="Görünüm"></button><button id="cikis" class="btn" type="button" hidden>Çıkış</button>
       <button id="upBtn" class="btn primary" type="button" hidden aria-hidden="true">＋ Excel yükle</button>
     </div>
     <div class="tabs" role="tablist">
@@ -407,6 +408,7 @@ select.day{background:var(--panel);border:1px solid var(--line);border-radius:8p
     <label class="chk"><input type="checkbox" id="lHatirla" checked> Bu telefonda beni hatırla</label>
     <button class="btn primary" type="submit" id="lBtn">Giriş</button>
     <p class="status err" id="lHata" aria-live="polite"></p>
+    <button id="temaL" class="btn tema" type="button" aria-label="Görünüm"></button>
   </form>
 </div>
 <script>
@@ -1262,6 +1264,18 @@ async function girisYap(kim,sifre,hatirla,sessiz){
 }
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();const s=$('lSifre').value;if(!norm(s)){$('lHata').textContent='Şifreyi yaz.';return;}girisYap($('lEkip').value,s,$('lHatirla').checked,false);});
 $('cikis').onclick=()=>{try{localStorage.removeItem(GKEY);}catch(e){} location.reload();};
+
+// ---------- görünüm (otomatik / açık / koyu) ----------
+const TEMA=[['auto','◐ Otomatik'],['light','☀ Açık'],['dark','☾ Koyu']];
+function temaUygula(m){const r=document.documentElement;if(m==='auto')delete r.dataset.theme;else r.dataset.theme=m;
+  try{m==='auto'?localStorage.removeItem('karneTema'):localStorage.setItem('karneTema',m);}catch(e){}
+  const lbl=(TEMA.find(x=>x[0]===m)||TEMA[0])[1];for(const id of ['tema','temaL']){const b=$(id);if(b){b.textContent=lbl;b.title='Görünüm: '+lbl.slice(2);}}
+  const koyu=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=koyu?'#0d131b':'#15325e';}
+function temaSimdi(){return document.documentElement.dataset.theme||'auto';}
+function temaDegis(){const i=TEMA.findIndex(x=>x[0]===temaSimdi());temaUygula(TEMA[(i+1)%TEMA.length][0]);if(typeof render==='function'&&S.loaded)render();}
+$('tema').onclick=temaDegis;$('temaL').onclick=temaDegis;temaUygula(temaSimdi());
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>temaUygula(temaSimdi()));
 S.sampleP=Promise.resolve(null);
 (()=>{let g=null;try{g=JSON.parse(localStorage.getItem(GKEY)||'null');}catch(e){}
   if(g&&g.kim&&g.sifre){$('lEkip').value=g.kim;girisYap(g.kim,g.sifre,true,true);} else $('login').hidden=false;})();
