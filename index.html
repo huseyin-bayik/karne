@@ -26,6 +26,13 @@
 .hm.son{width:12px;height:12px;border:2px solid var(--fg);background:transparent}
 .hm.dus{width:3px;height:22px;border-radius:2px;background:#c0392b}
 .hnot{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.45}.hnot b{color:var(--fg)}.hnot b.kotu{color:#c0392b}
+.hform{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:grid;gap:10px}
+.hform h3{margin:0;font-size:16px}.hfr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hform select,.hform input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.hform input{flex:1 1 160px}.htur .btn{flex:1 1 auto}
+.hgir{display:block;font-style:normal;font-size:11px;font-weight:700;margin-top:2px}
+.hlist{margin-bottom:14px}.hli{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.hli .hhz{color:var(--muted);font-variant-numeric:tabular-nums}.hli .hzm{margin-left:auto;color:var(--muted);font-size:12px}.hli .btn{padding:3px 10px;font-size:12px}
 </style></head><body><title>Kızıltoprak Karne</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -739,6 +746,9 @@ function hakHesap(sk,w,pay,payda){
   let ek=null; if(hak!==Infinity&&s<5||hak!==Infinity){for(let j=1;j<=200;j++){const h2=say(pay+j,payda+j);if(h2>hak&&skorBul(true,sk,(pay+j)/(payda+j))===s){ek=j;break;}if(skorBul(true,sk,(pay+j)/(payda+j))>s)break;}}
   return {pay,payda,oran:pay/payda,s,hak,sonra,ppKayip:hak===Infinity?0:Math.round(w*(s-sonra)*100)/100,sonOran:hak===Infinity?null:pay/(payda+hak),dusOran:hak===Infinity?null:pay/(payda+hak+1),ek,sk};
 }
+S.ik=null;S.ikHata='';S.ikTur='T25';S.ikEkip='';
+async function ikYukle(){try{S.ik=await rpc('iptal_kayitlari',{p_sifre:S.nsifre})||[];S.ikHata='';}catch(e){S.ik=S.ik||[];S.ikHata=e.message==='fonk'?'İptal girişi için Supabase güncellemesi henüz çalıştırılmadı.':'Girilen iptaller yüklenemedi.';}if(S.tab==='H')renderHak();}
+function ikUygun(){const g=gunler();const i=g.indexOf(S.sel);const nx=i>=0&&i<g.length-1?g[i+1]:null;return (S.ik||[]).filter(k=>k.gun>=S.sel&&(!nx||k.gun<nx));}
 function hakSinif(x){return x.yok||x.hak===Infinity?'hn':x.hak===0?'h0':x.hak===1?'h1':'h2';}
 function hakBar(x){
   const lo=Math.max(0,Math.min(x.sk[0]-0.06,(x.dusOran??x.oran)-0.02)), hi=1, P=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
@@ -750,10 +760,21 @@ function renderHak(){
   const v=$('viewH'); const gun=S.days[S.sel];
   if(!gun){v.innerHTML=`<div class="empty">Veriler yükleniyor…</div>`;return;}
   const ek=Object.keys(gun.ekipler).sort();
-  const T={}; for(const e of ek){T[e]={};for(const [k] of HAK_H){const r=gun.ekipler[e].r.find(y=>y[0]===k);const h=gun.hedefler[k];T[e][k]=r&&h?hakHesap(h.sk,r[1],r[2],r[3]):{yok:true};}}
+  const IK=ikUygun(); const n=(e,k)=>IK.filter(x=>x.ekip===e&&x.tur===k).length;
+  const T={}; for(const e of ek){T[e]={};for(const [k] of HAK_H){const r=gun.ekipler[e].r.find(y=>y[0]===k);const h=gun.hedefler[k];const m=n(e,k);
+    if(r&&h&&(r[3]>0||m>0)){const x=hakHesap(h.sk,r[1],r[2],r[3]+m);x.girilen=m;x.kPay=r[2];x.kPayda=r[3];x.kS=r[3]>0?skorBul(true,h.sk,r[2]/r[3]):null;T[e][k]=x;} else T[e][k]={yok:true};}}
+  const sonGun=S.sel===gunler().slice(-1)[0];
+  const ad=k=>(HAK_H.find(y=>y[0]===k)||[,k])[1];
   const top=k=>ek.reduce((a,e)=>{const x=T[e][k];return a+(x.yok||x.hak===Infinity?0:x.hak);},0);
-  const hucre=x=>x.yok?`<td class="hc hn"><b>–</b><small>veri yok</small></td>`:x.hak===Infinity?`<td class="hc hn"><b>∞</b><small>puan zaten 1</small></td>`:`<td class="hc ${hakSinif(x)}"><b>${x.hak}</b><small>${x.hak?'aşılırsa':'1 iptal'}: ${x.s}→${x.sonra}</small></td>`;
-  let h=`<div class="lhead"><p class="sect">${trT(S.sel)} · puanı düşürmeden yapılabilecek iptal</p></div>
+  const gir=x=>x.girilen?`<em class="hgir">−${x.girilen} girildi</em>`:'';
+  const hucre=x=>x.yok?`<td class="hc hn"><b>–</b><small>veri yok</small></td>`:x.hak===Infinity?`<td class="hc hn"><b>∞</b><small>puan zaten 1</small>${gir(x)}</td>`:`<td class="hc ${hakSinif(x)}"><b>${x.hak}</b><small>${x.hak?'aşılırsa':'1 iptal'}: ${x.s}→${x.sonra}</small>${gir(x)}</td>`;
+  const form=sonGun?`<div class="hform"><h3>Yaptığın iptali gir</h3>
+    <div class="hfr"><select id="ikEkip" aria-label="Ekip"><option value="">Ekip seç</option>${ek.map(e=>`<option${e===S.ikEkip?' selected':''}>${e}</option>`).join('')}</select>
+    <input id="ikHiz" placeholder="Hizmet no (isteğe bağlı)" inputmode="numeric" maxlength="40"></div>
+    <div class="hfr htur">${HAK_H.map(([k,a])=>`<button type="button" class="btn${S.ikTur===k?' primary':''}" data-iktur="${k}">${a}</button>`).join('')}</div>
+    <div class="hfr"><button type="button" class="btn primary" id="ikKaydet">İptali kaydet</button><span id="ikMsg" class="nmsg${S.ikHata?' err':''}">${esc(S.ikHata)}</span></div></div>`:'';
+  const liste=IK.length?`<div class="hlist"><p class="sect">Bu karneye eklenen iptaller · ${IK.length}</p>${IK.map(x=>`<div class="hli"><span class="hdot" style="background:${ecol(x.ekip)}"></span><b>${x.ekip}</b><span>${ad(x.tur)}</span><span class="hhz">${esc(x.hizmet_no||'')}</span><span class="hzm">${nTarih(x.olusturma)}</span><button class="btn" type="button" data-iksil="${x.id}">Sil</button></div>`).join('')}<p class="status" style="margin:6px 0 0">Bu iptaller bir sonraki karne gelene kadar hesaba katılır; yeni karne onları zaten içereceği için sonra otomatik düşer.</p></div>`:'';
+  let h=`<div class="lhead"><p class="sect">${trT(S.sel)} · puanı düşürmeden yapılabilecek iptal</p></div>${form}${liste}
   <div class="hwrap"><table class="htab"><thead><tr><th>Ekip</th>${HAK_H.map(([,a])=>`<th>${a}</th>`).join('')}</tr></thead><tbody>
   ${ek.map(e=>`<tr data-hekip="${e}"><th><span class="hdot" style="background:${ecol(e)}"></span>${e}</th>${HAK_H.map(([k])=>hucre(T[e][k])).join('')}</tr>`).join('')}
   </tbody><tfoot><tr><th>Toplam</th>${HAK_H.map(([k])=>`<td><b>${top(k)}</b></td>`).join('')}</tr></tfoot></table></div>
@@ -766,7 +787,7 @@ function renderHak(){
       if(x.yok){h+=`<span class="hpill hn">veri yok</span></div><p class="hnot">Bu ay bu türde iş yok. İlk iş iptal olursa oran %0 olur.</p></div>`;continue;}
       h+=`<span class="hpill ${hakSinif(x)}">${x.hak===Infinity?'sınırsız':x.hak+' hak'}</span></div>`;
       h+=hakBar(x);
-      h+=`<p class="hnot">Şu an <b>${x.pay}/${x.payda}</b> · ${yz(x.oran)} · <b>${x.s} puan</b>.`;
+      h+=`<p class="hnot">${x.girilen?`Karnede ${x.kPay}/${x.kPayda}${x.kS?` (${x.kS} puan)`:''}, girilen <b>${x.girilen} iptal</b> ile `:'Şu an '}<b>${x.pay}/${x.payda}</b> · ${yz(x.oran)} · <b>${x.s} puan</b>.`;
       if(x.hak===Infinity) h+=` Puan zaten en düşük seviyede, iptal puanı daha fazla düşürmez.`;
       else{
         if(x.hak>0) h+=` ${x.hak} iptal yapılırsa ${yz(x.sonOran)} olur, puan ${x.s}'te kalır.`;
@@ -1039,7 +1060,7 @@ async function kaydet(){
 
 // ---------- olaylar ----------
 function sekme(t){S.tab=t;$('eksik').hidden=t==='R'||t==='N'||t==='I';for(const x of 'ADERNIH'){$('tab'+x).setAttribute('aria-selected',t===x);$('view'+x).hidden=t!==x;}if(t==='D')renderDegisim();if(t==='H')renderHak();if(t==='E')renderEkipler();if(t==='R')renderArac();if(t==='N')renderNihai();if(t==='I')renderNotlar();}
-$('tabA').onclick=()=>sekme('A'); $('tabH').onclick=()=>sekme('H'); $('tabD').onclick=()=>sekme('D'); $('tabR').onclick=()=>{S.aracSec=null;sekme('R');}; $('tabN').onclick=()=>{S.nSec=null;sekme('N');}; $('tabE').onclick=()=>{S.team=null;sekme('E');}; $('tabI').onclick=()=>{sekme('I');notlarYukle();};
+$('tabA').onclick=()=>sekme('A'); $('tabH').onclick=()=>{sekme('H');ikYukle();}; $('tabD').onclick=()=>sekme('D'); $('tabR').onclick=()=>{S.aracSec=null;sekme('R');}; $('tabN').onclick=()=>{S.nSec=null;sekme('N');}; $('tabE').onclick=()=>{S.team=null;sekme('E');}; $('tabI').onclick=()=>{sekme('I');notlarYukle();};
 $('daySel').onchange=e=>{S.sel=e.target.value;S.manual=S.sel!==gunler().slice(-1)[0];render();};
 $('upBtn').onclick=()=>{S.staged=[];renderStaged();$('upMsg').textContent='';$('sheet').hidden=false;};
 $('shClose').onclick=()=>{$('sheet').hidden=true;};
@@ -1056,7 +1077,14 @@ $('viewN').addEventListener('click',e=>{
   if(e.target.closest('[data-ngeri]')){S.nSec=null;renderNihai();return;}
   const r=e.target.closest('[data-nekip]'); if(r){S.nSec=r.dataset.nekip;renderNihai();window.scrollTo({top:0});}
 });
-$('viewH').addEventListener('click',e=>{const r=e.target.closest('[data-hekip]');if(r){const c=document.getElementById('hk-'+r.dataset.hekip);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}});
+$('viewH').addEventListener('change',e=>{if(e.target.id==='ikEkip')S.ikEkip=e.target.value;});
+$('viewH').addEventListener('click',async e=>{
+  const tb=e.target.closest('[data-iktur]'); if(tb){S.ikTur=tb.dataset.iktur;document.querySelectorAll('[data-iktur]').forEach(b=>b.classList.toggle('primary',b===tb));return;}
+  if(e.target.id==='ikKaydet'){const b=e.target,m=$('ikMsg'),ekp=$('ikEkip').value;if(!ekp){m.textContent='Ekibi seç.';m.className='nmsg err';return;}
+    b.disabled=true;try{const r=await rpc('iptal_kayit_ekle',{p_sifre:S.nsifre,p_ekip:ekp,p_tur:S.ikTur,p_hizmet:$('ikHiz').value});(S.ik=S.ik||[]).unshift(r);S.ikHata='';renderHak();const m2=$('ikMsg');if(m2){m2.textContent=ekp+' · iptal kaydedildi, oranlar güncellendi.';m2.className='nmsg';}}
+    catch(x){b.disabled=false;m.textContent=x.message==='fonk'?'Önce Supabase güncellemesi çalıştırılmalı.':'Kaydedilemedi, tekrar dene.';m.className='nmsg err';}return;}
+  const sb=e.target.closest('[data-iksil]'); if(sb){sb.disabled=true;try{await rpc('iptal_kayit_sil',{p_sifre:S.nsifre,p_id:+sb.dataset.iksil});S.ik=S.ik.filter(x=>String(x.id)!==sb.dataset.iksil);renderHak();}catch(x){sb.disabled=false;sb.textContent='Olmadı';}return;}
+const r=e.target.closest('[data-hekip]');if(r){const c=document.getElementById('hk-'+r.dataset.hekip);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}});
 $('viewN').addEventListener('change',e=>{if(e.target.id==='nAySel'){S.nAy=e.target.value;renderNihai();}});
 $('viewR').addEventListener('click',e=>{
   if(e.target.closest('[data-aracgeri]')){S.aracSec=null;renderArac();return;}
