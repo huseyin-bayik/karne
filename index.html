@@ -1243,7 +1243,7 @@ async function coz(kim,sifre){
 }
 function oturumAc(v,sifre){
   S.nsifre=norm(sifre); NT.liste=[]; if(SB_URL.startsWith('http')){$('tabI').hidden=false; notlarYukle();}
-  S.mod=v.mod; S.ekip=v.ekip||null; S.days=tamamlaGunler(v.gunler||{}); S.arac=v.arac||{}; S.nihai=v.nihai||{}; S.loaded=true; S.team=null;
+  S.mod=v.mod; S.ekip=v.ekip||null; S.days=v.hazir?(v.gunler||{}):tamamlaGunler(v.gunler||{}); S.arac=v.arac||{}; S.nihai=v.nihai||{}; S.loaded=true; S.team=null;
   S.sel=gunler().slice(-1)[0]||null;
   $('tabE').textContent=S.mod==='ekip'?'Karnem':'Ekipler'; $('tabH').hidden=S.mod==='ekip';
   $('who').textContent=S.mod==='ekip'?S.ekip+' ekibi':'Yönetici';
