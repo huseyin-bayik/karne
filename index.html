@@ -34,6 +34,30 @@
 .hlist{margin-bottom:14px}.hli{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
 .hli .hhz{color:var(--muted);font-variant-numeric:tabular-nums}.hli .hzm{margin-left:auto;color:var(--muted);font-size:12px}.hli .btn{padding:3px 10px;font-size:12px}
 :root[data-theme="light"]{color-scheme:light}.tema{white-space:nowrap}.lbox .tema{justify-self:center;margin-top:4px;font-size:13px;padding:5px 12px}
+.nh-hero{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--g);border-radius:16px;padding:16px 16px 26px;margin:10px 0 12px}
+.nh-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.nh-ekip{font-family:var(--f-head);font-size:34px;font-weight:700;line-height:1;display:block}
+.nh-top small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;max-width:230px}
+.nh-grade{width:64px;height:64px;border-radius:50%;background:var(--g);color:#fff;font-family:var(--f-head);font-size:36px;font-weight:700;display:grid;place-items:center;flex:none}
+.nh-puan{margin:14px 0 12px}.nh-puan b{font-family:var(--f-num);font-size:44px;font-weight:600;line-height:1;color:var(--g)}
+.nh-puan span{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.nh-bar{position:relative;height:10px;border-radius:6px;background:var(--sunk)}
+.nh-z{position:absolute;top:0;bottom:0;opacity:.75}.nh-z.c{left:0;background:var(--s1);border-radius:6px 0 0 6px}.nh-z.b{background:var(--s3)}.nh-z.a{background:var(--s5);border-radius:0 6px 6px 0}
+.nh-m{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--fg);border:3px solid var(--panel);transform:translate(-50%,-50%)}
+.nh-ticks{position:relative;height:14px;margin-top:4px;font-size:11px;color:var(--muted)}.nh-ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.nh-form{display:flex;align-items:center;gap:6px;margin-bottom:12px}.nh-form>span{color:var(--muted);font-size:18px}
+.nh-form>div{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.nh-form small{display:block;font-size:11px;color:var(--muted)}.nh-form b{display:block;font-family:var(--f-num);font-size:22px}.nh-form em{font-style:normal;font-size:11px;color:var(--muted)}
+.nh-form .son{border-color:var(--g);background:color-mix(in srgb,var(--g) 12%,var(--panel))}.nh-form .son b{color:var(--g)}
+.nh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.nh-chips span{background:var(--sunk);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--muted)}.nh-chips b{color:var(--fg);font-family:var(--f-num)}
+.nh-list{display:grid;gap:6px;margin-bottom:14px}
+.nh-row{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.nh-sk{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-family:var(--f-num);font-weight:700;color:#fff}
+.nh-ad{flex:1;min-width:0}.nh-ad b{display:block;font-size:14px;font-weight:600}.nh-ad small{color:var(--muted);font-size:12px;font-family:var(--f-num)}
+.nh-kay{font-family:var(--f-num);font-size:13px;color:var(--s1);font-weight:600}
+.nh-ok{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.nh-ok span{background:color-mix(in srgb,var(--s5) 16%,var(--panel));color:var(--fg);border:1px solid color-mix(in srgb,var(--s5) 40%,var(--line));border-radius:999px;padding:4px 10px;font-size:12.5px}
+.nh-yok span{background:var(--sunk);border-color:var(--line);color:var(--muted)}
+.nh-ap{display:grid;gap:6px;margin-bottom:12px}.nh-ap div{display:flex;align-items:center;gap:10px;font-size:13.5px}.nh-ap .nh-sk{width:26px;height:26px}
 </style></head><body><title>Kızıltoprak Karne</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -597,30 +621,39 @@ function renderNihai(){
   if(!ekipler.length){v.innerHTML=`<div class="lhead"><p class="sect">Nihai karne</p>${sec}</div><div class="empty">Bu ayın nihai karnesinde ekibin bulunamadı.</div>`;return;}
   if(tek){
     const d=N.ekipler[tek]; const H=N.hedefler;
-    const satir=(x,i)=>{const [k,w,pay,payda,oran,skor,puan]=x; const h=H[k]||{ad:k,sk:[0,0,0,0]}; const veri=payda>0; const up=h.sk[3]>=h.sk[0];
-      return `<tr><td class="num">${i+1}</td><td><b>${esc(k)}</b> ${esc(h.ad)}</td><td class="num">${veri?pct(oran):'–'}</td><td><span class="sc s${skor}">${skor}</span></td><td class="num">${f2(puan)}</td><td class="num">${veri?pay+'/'+payda:'–'}</td><td class="num">${String(w).replace('.',',')}</td><td class="num">${esc(skalaTxt(h.sk))} ${up?'↑':'↓'}</td></tr>`;};
-    const apSatir=x=>{const [k,w,ad,skor,puan]=x; return `<tr class="aprow"><td></td><td><b>${esc(k)}</b> ${esc(ad)}</td><td class="num">–</td><td><span class="sc s${skor||0}">${skor??'–'}</span></td><td class="num">${f2(puan)}</td><td class="num">–</td><td class="num">${String(w).replace('.',',')}</td><td class="num">amir</td></tr>`;};
+    const renk=n=>n==='A'?'var(--s5)':n==='B'?'var(--s3)':'var(--s1)';
     const notlar=(d.apNot||[]).filter(n=>!/—\s*$/.test(n));
-    v.innerHTML=`<div class="detail">
+    const rows=d.r.filter(x=>x[0]!=='NVS'||x[3]>0).map(x=>{const [k,w,pay,payda,oran,skor,puan]=x;const h=H[k]||{ad:k,sk:[]};return {k,w,pay,payda,oran,skor,puan,ad:h.ad,sk:h.sk,kayip:skor>0?Math.round(w*(5-skor)*100)/100:0};});
+    const kayb=rows.filter(r=>r.skor>=1&&r.skor<5).sort((a,b)=>b.kayip-a.kayip||a.skor-b.skor);
+    const tam=rows.filter(r=>r.skor===5), yok=rows.filter(r=>r.skor===0);
+    const lo=2.5,hi=5,P=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+    const hedefNot=d.nihai>=4.1?'A notunda':d.nihai>=3.6?`A için ${f2(4.1-d.nihai)} puan daha`:`B için ${f2(3.6-d.nihai)}, A için ${f2(4.1-d.nihai)} puan daha`;
+    const iz=String(d.isOzet||'');const m=(re)=>{const x=iz.match(re);return x?x[1]:null;};
+    const chips=[[m(/^([\d.]+) iş\/gün/),'iş/gün'],[m(/Arıza [\d.]+ \/ (\d+)/),'arıza'],[m(/Sipariş [\d.]+ \/ (\d+)/),'sipariş'],[m(/Dönüşüm [\d.]+ \/ (\d+)/),'dönüşüm'],[m(/Toplam \d+ \/ (\d+) gün/),'gün']].filter(c=>c[0]!=null);
+    const kart=r=>`<div class="nh-row"><span class="nh-sk s${r.skor}">${r.skor}</span><div class="nh-ad"><b>${esc(r.ad)}</b><small>${pct(r.oran)} · ${r.pay}/${r.payda}</small></div><span class="nh-kay">−${f2(r.kayip)}</span></div>`;
+    v.innerHTML=`<div class="detail nh">
       <div class="lhead"><p class="sect">${ayEt(S.nAy)} · nihai karne</p>${sec}</div>
       ${S.mod==='ekip'?'':'<div><button class="btn" type="button" data-ngeri="1">← Tüm ekipler</button></div>'}
-      <div class="dhead"><span class="no">${esc(tek)}</span>
-        <div class="kpi"><small>Nihai puan</small><b class="nbig">${f2(d.nihai)}</b></div>
-        <div class="kpi"><small>Not</small><span class="sc ${notCls(d.nihaiNot)} nnot">${esc(d.nihaiNot||'–')}</span></div>
-        <div class="kpi"><small>PP</small><b>${f2(d.pp)}</b></div>
-        <div class="kpi"><small>Amir puanı</small><b>${f2(d.apPuan)}</b></div></div>
-      <div class="ninfo">
-        ${d.personel?`<p><b>Ekip:</b> ${esc(d.personel)}</p>`:''}
-        ${d.isOzet?`<p><b>Tamamlanan iş:</b> ${esc(d.isOzet)}</p>`:''}
-        ${notlar.length?`<p class="namir"><b>Amir notu:</b> ${notlar.map(esc).join(' · ')}</p>`:''}
+      <div class="nh-hero" style="--g:${renk(d.nihaiNot)}">
+        <div class="nh-top"><div><span class="nh-ekip">${esc(tek)}</span><small>${esc(d.personel||'')}</small></div>
+          <div class="nh-grade">${esc(d.nihaiNot||'–')}</div></div>
+        <div class="nh-puan"><b>${f2(d.nihai)}</b><span>nihai puan · ${hedefNot}</span></div>
+        <div class="nh-bar"><i class="nh-z c" style="width:${P(3.6)}%"></i><i class="nh-z b" style="left:${P(3.6)}%;width:${P(4.1)-P(3.6)}%"></i><i class="nh-z a" style="left:${P(4.1)}%;width:${100-P(4.1)}%"></i>
+          <i class="nh-m" style="left:${P(d.nihai)}%"></i></div>
+        <div class="nh-ticks"><span style="left:${P(3.6)}%">B 3,60</span><span style="left:${P(4.1)}%">A 4,10</span></div>
       </div>
-      <div class="tw"><table class="tbl kt"><thead><tr><th>#</th><th>Hedef</th><th>Oran</th><th>Skor</th><th>Puan</th><th>Pay/Payda</th><th>Ağırlık</th><th>Skala 2/3/4/5</th></tr></thead>
-      <tbody>${d.r.map(satir).join('')}<tr class="nsep"><td colspan="8">Amir puanlaması</td></tr>${(d.ap||[]).map(apSatir).join('')}</tbody>
-      <tfoot><tr><td></td><td><b>PP</b> (index hedefleri)</td><td></td><td></td><td class="num"><b>${f2(d.pp)}</b></td><td colspan="3"></td></tr>
-      <tr><td></td><td><b>Amir puanı</b></td><td></td><td></td><td class="num"><b>${f2(d.apPuan)}</b></td><td colspan="3"></td></tr>
-      <tr><td></td><td><b>Nihai puan</b> · not <b>${esc(d.nihaiNot||'–')}</b></td><td></td><td></td><td class="num"><b>${f2(d.nihai)}</b></td><td colspan="3"></td></tr>
-</tfoot></table></div>
-      <p class="status">Nihai puan, veri olmayan hedefler hariç ölçeklenen PP (${f2(d.ypp)}) ile amir puanının (${f2(d.apPuan)}) toplamıdır. Not skalası: A ≥ 4,10 · B 3,60–4,10 · C &lt; 3,60.${N.kayit?' '+esc(N.kayit):''}</p>
+      <div class="nh-form">
+        <div><small>Karne puanı</small><b>${f2(d.ypp)}</b><em>yakınsama</em></div><span>+</span>
+        <div><small>Amir puanı</small><b>${f2(d.apPuan)}</b><em>4 madde</em></div><span>=</span>
+        <div class="son" style="--g:${renk(d.nihaiNot)}"><small>Nihai</small><b>${f2(d.nihai)}</b><em>not ${esc(d.nihaiNot||'–')}</em></div>
+      </div>
+      ${chips.length?`<div class="nh-chips">${chips.map(c=>`<span><b>${esc(String(c[0]).replace('.',','))}</b> ${c[1]}</span>`).join('')}</div>`:''}
+      ${notlar.length?`<p class="namir"><b>Amir notu:</b> ${notlar.map(esc).join(' · ')}</p>`:''}
+      ${kayb.length?`<p class="sect">Puan kaybettiren hedefler · ${kayb.length}</p><div class="nh-list">${kayb.map(kart).join('')}</div>`:`<p class="sect">Bütün hedefler tam puan 🎉</p>`}
+      ${tam.length?`<p class="sect">Tam puan (5) · ${tam.length}</p><div class="nh-ok">${tam.map(r=>`<span title="${esc(r.ad)} · ${pct(r.oran)}">${esc(KISA[r.k]||r.ad)}</span>`).join('')}</div>`:''}
+      ${yok.length?`<p class="sect">Bu ay işi olmayan · ${yok.length}</p><div class="nh-ok nh-yok">${yok.map(r=>`<span>${esc(KISA[r.k]||r.ad)}</span>`).join('')}</div>`:''}
+      ${(d.ap||[]).length?`<p class="sect">Amir puanlaması</p><div class="nh-ap">${d.ap.map(x=>`<div><span class="nh-sk s${x[3]||0}">${x[3]??'–'}</span><b>${esc(x[2].replace(/\s*\(.*\)$/,''))}</b></div>`).join('')}</div>`:''}
+      <p class="status">Nihai puan = karne puanı (veri olmayan hedefler çıkarılarak hesaplanan PP, ham PP ${f2(d.pp)}) + amir puanı. Not: A ≥ 4,10 · B 3,60–4,10 · C &lt; 3,60. Sağdaki eksi değer, o hedefte 5 puana göre kaybedilen PP. ${N.kayit?esc(N.kayit):''}</p>
     </div>`;
     return;
   }
